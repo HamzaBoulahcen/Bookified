@@ -8,8 +8,8 @@ import {cn} from "@/lib/utils";
 
 const navItems = [
     { label: "Library", href: "/" },
-    { label: "Add New", href: "/books/new" },
-    { label: "Pricing", href: "/subscriptions" },
+    { label: "Add New", href: "/books/new" }
+    // { label: "Pricing", href: "/subscriptions" },
 ]
 
 const Navbar = () => {
@@ -24,7 +24,7 @@ const Navbar = () => {
                     <span className="logo-text">Bookified</span>
                 </Link>
 
-                <nav className="w-fit flex gap-7.5 items-center">
+                <nav className="w-fit flex gap-8 items-center">
                     {navItems.map(({ label, href }) => {
                         const isActive = pathName === href || (href !== '/' && pathName.startsWith(href));
 
