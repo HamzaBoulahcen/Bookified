@@ -1,10 +1,12 @@
 'use client';
 
-import {Mic, MicOff} from "lucide-react";
+import {MicOff, PhoneOff} from "lucide-react";
 import {IBook} from "@/types";
 import Image from "next/image";
 import Transcript from "@/components/Transcript";
 import {toast} from "sonner";
+import useVapi from "@/hooks/useVapi";
+
 
 import {useRouter} from "next/navigation";
 import {useEffect} from "react";
@@ -18,8 +20,6 @@ const VapiControls = ({ book }: { book: IBook }) => {
             toast.error(limitError);
             if (isBillingError) {
                 router.push("/subscriptions");
-            } else {
-                router.push("/");
             }
             clearError();
         }
@@ -51,7 +51,7 @@ const VapiControls = ({ book }: { book: IBook }) => {
                 <div className="vapi-header-card">
                     <div className="vapi-cover-wrapper">
                         <Image
-                            src={book.coverURL || "/images/book-placeholder.png"}
+                            src={book.coverURL || "/book.png"}
                             alt={book.title}
                             width={120}
                             height={180}
@@ -62,17 +62,22 @@ const VapiControls = ({ book }: { book: IBook }) => {
                             {isActive && (status === 'speaking' || status === 'thinking') && (
                                 <div className="absolute inset-0 rounded-full bg-white animate-ping opacity-75" />
                             )}
-                            <button
-                                onClick={isActive ? stop : start}
-                                disabled={status === 'connecting'}
-                                className={`vapi-mic-btn shadow-md !w-[60px] !h-[60px] z-10 ${isActive ? 'vapi-mic-btn-active' : 'vapi-mic-btn-inactive'}`}
-                            >
-                                {isActive ? (
-                                    <Mic className="size-7 text-white" />
-                                ) : (
+                            {isActive ? (
+                                <button
+                                    onClick={stop}
+                                    className="vapi-mic-btn shadow-md !w-[60px] !h-[60px] z-10 bg-red-500 hover:bg-red-600"
+                                >
+                                    <PhoneOff className="size-7 text-white" />
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={start}
+                                    disabled={status === 'connecting'}
+                                    className="vapi-mic-btn shadow-md !w-[60px] !h-[60px] z-10 vapi-mic-btn-inactive"
+                                >
                                     <MicOff className="size-7 text-[#212a3b]" />
-                                )}
-                            </button>
+                                </button>
+                            )}
                         </div>
                     </div>
 

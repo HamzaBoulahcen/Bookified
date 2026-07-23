@@ -56,6 +56,7 @@ export function useVapi(book: IBook) {
     const startTimeRef = useRef<number | null>(null);
     const sessionIdRef = useRef<string | null>(null);
     const isStoppingRef = useRef(false);
+    const callEndedRef = useRef(false);
 
     // Keep refs in sync with latest values for use in callbacks
     const maxDurationSeconds = limits?.maxDurationPerSession ? limits.maxDurationPerSession * 60 : (15 * 60);
@@ -68,6 +69,7 @@ export function useVapi(book: IBook) {
         const handlers = {
             'call-start': () => {
                 isStoppingRef.current = false;
+                callEndedRef.current = false;
                 setStatus('starting'); // AI speaks first, wait for it
                 setCurrentMessage('');
                 setCurrentUserMessage('');
@@ -94,7 +96,7 @@ export function useVapi(book: IBook) {
             },
 
             'call-end': () => {
-                // Don't reset isStoppingRef here - delayed events may still fire
+                callEndedRef.current = true;
                 setStatus('idle');
                 setCurrentMessage('');
                 setCurrentUserMessage('');
@@ -171,8 +173,17 @@ export function useVapi(book: IBook) {
             },
 
             error: (error: Error) => {
+                // Ignore errors that fire after call end (common Vapi SDK behavior)
+                if (callEndedRef.current) return;
+
+                // Ignore empty error objects (another known Vapi SDK issue)
+                if (!error || (typeof error === 'object' && Object.keys(error).length === 0)) return;
+
+                // Ignore Daily.co transport-level warnings that don't affect the call
+                const msg = error.message?.toLowerCase() || '';
+                if (msg.includes('ejection') || msg.includes('meeting has ended')) return;
+
                 console.error('Vapi error:', error);
-                // Don't reset isStoppingRef here - delayed events may still fire
                 setStatus('idle');
                 setCurrentMessage('');
                 setCurrentUserMessage('');
@@ -212,6 +223,7 @@ export function useVapi(book: IBook) {
 
         return () => {
             // End active session on unmount
+            callEndedRef.current = true;
             if (sessionIdRef.current) {
                 getVapi().stop();
                 endVoiceSession(sessionIdRef.current, durationRef.current).catch((err) =>
