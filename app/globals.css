@@ -800,21 +800,33 @@
 .clerk-pricing-table-wrapper {
   padding: 0.5rem;
   background: var(--bg-primary);
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Clerk pricing table - full width */
+.clerk-pricing-table-wrapper [class*="pricingTable"],
+.clerk-pricing-table-wrapper > div {
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 /* Center all wrappers */
 .clerk-pricing-table-wrapper > div,
 .clerk-pricing-table-wrapper > div > div {
   display: flex !important;
+  flex-direction: row !important;
   justify-content: center !important;
-  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  flex-wrap: nowrap !important;
   gap: 20px !important;
 }
 
 /* Individual cards */
 .clerk-pricing-table-wrapper > div > div > div {
   position: relative;
-  flex: 1 1 300px !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
   max-width: 400px !important;
 }
 
